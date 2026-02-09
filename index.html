@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>runner</title>
+
+<style>
+:root{
+  --lav1:#e6d9ff;
+  --lav2:#f4eaff;
+  --lav3:#d6c6ff;
+  --text:#5a4b8a;
+}
+
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(180deg,var(--lav2),var(--lav1));
+  font-family:-apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  overflow:hidden;
+}
+
+.screen{
+  text-align:center;
+  padding:20px;
+}
+
+button{
+  background:var(--lav3);
+  border:none;
+  border-radius:14px;
+  padding:14px 28px;
+  font-size:18px;
+  color:var(--text);
+  cursor:pointer;
+  box-shadow:0 8px 20px rgba(120,90,180,.25);
+}
+
+.hidden{ display:none; }
+
+/* -------- PUNCHING BAG -------- */
+
+#bag-area{
+  position:relative;
+  width:220px;
+  height:300px;
+  margin:0 auto;
+}
+
+#bag{
+  width:180px;
+  height:240px;
+  background:linear-gradient(180deg,#f2eaff,#d9c9ff);
+  border-radius:90px 90px 70px 70px;
+  margin:0 auto;
+  position:relative;
+  box-shadow:
+    inset 0 -8px 16px rgba(140,100,200,.25),
+    0 18px 35px rgba(120,90,180,.35);
+  transition:transform .12s ease;
+}
+
+/* stitched smile */
+#bag::after{
+  content:"";
+  position:absolute;
+  bottom:70px;
+  left:50%;
+  width:70px;
+  height:35px;
+  border-bottom:3px dashed #8c75c9;
+  border-radius:0 0 60px 60px;
+  transform:translateX(-50%);
+}
+
+/* eyes */
+.eye{
+  width:8px;
+  height:8px;
+  background:#8c75c9;
+  border-radius:50%;
+  position:absolute;
+  top:70px;
+}
+.eye.left{ left:60px; }
+.eye.right{ right:60px; }
+
+#rope{
+  width:6px;
+  height:40px;
+  background:#b7a3e8;
+  margin:0 auto;
+  border-radius:4px;
+}
+
+/* -------- FLOATING TEXT -------- */
+
+.float{
+  position:absolute;
+  font-size:30px;
+  font-weight:600;
+  color:#6b5aa6;
+  animation:floatUp 3.8s ease-out forwards;
+  pointer-events:none;
+  white-space:nowrap;
+  text-shadow:0 6px 14px rgba(120,90,180,.35);
+}
+
+@keyframes floatUp{
+  0%{
+    opacity:0;
+    transform:translate(-50%,20px) scale(.9);
+  }
+  15%{ opacity:1; }
+  100%{
+    opacity:0;
+    transform:translate(-50%,-140px) scale(1.05);
+  }
+}
+
+/* -------- FINAL MESSAGE -------- */
+
+#final{
+  font-size:22px;
+  color:var(--text);
+  max-width:280px;
+  line-height:1.4;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SCREEN 1 -->
+<div id="screen1" class="screen">
+  <h2>are u mad at me?</h2>
+  <button onclick="no()">no</button>
+  <button onclick="yes()">yes</button>
+</div>
+
+<!-- SCREEN 2 -->
+<div id="screen2" class="screen hidden">
+  <p>toh aap gussa ho jaiye</p>
+  <button onclick="back()">ok</button>
+</div>
+
+<!-- SCREEN 3 -->
+<div id="screen3" class="screen hidden">
+  <div id="bag-area">
+    <div id="rope"></div>
+    <div id="bag">
+      <div class="eye left"></div>
+      <div class="eye right"></div>
+      <div id="bag-name">nihit</div>
+    </div>
+  </div>
+
+  <p style="margin-top:20px;">punch him 👊</p>
+</div>
+
+<!-- FINAL -->
+<div id="screen4" class="screen hidden">
+  <div id="final">
+    youre the bestttt 💜  
+    pleaseee gussa mat kariyeee  
+    i want too keep talking to youuu  
+    <br><br>
+    shanvi mam 🌸
+  </div>
+</div>
+
+<script>
+let punches = 0;
+
+const messages = [
+  "sorrrryyy 😭",
+  "pleaseee forgive me 🥺",
+  "dont ignore meee 💔",
+  "sorrryyyy madammm 🫶",
+  "mereko aapse baat karni haiii 💜"
+];
+
+const bag = document.getElementById("bag");
+
+function no(){
+  screen1.classList.add("hidden");
+  screen2.classList.remove("hidden");
+}
+
+function yes(){
+  screen1.classList.add("hidden");
+  screen3.classList.remove("hidden");
+}
+
+function back(){
+  screen2.classList.add("hidden");
+  screen1.classList.remove("hidden");
+}
+
+bag.addEventListener("click", ()=>{
+  if(punches >= 15) return;
+
+  punches++;
+  bag.style.transform = "scale(.94)";
+  setTimeout(()=>bag.style.transform="scale(1)",120);
+
+  spawnText();
+
+  if(punches === 15){
+    setTimeout(()=>{
+      screen3.classList.add("hidden");
+      screen4.classList.remove("hidden");
+    },600);
+  }
+});
+
+function spawnText(){
+  const t = document.createElement("div");
+  t.className = "float";
+  t.innerText = messages[Math.floor(Math.random()*messages.length)];
+
+  t.style.left = "50%";
+  t.style.top = "160px";
+
+  document.getElementById("bag-area").appendChild(t);
+  setTimeout(()=>t.remove(),4000);
+}
+</script>
+
+</body>
+</html>
